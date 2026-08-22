@@ -1,0 +1,29 @@
+[STARCORE] Starting sync run at Fri Aug 21 23:06:00 CEST 2026
+Generating public/private rsa key pair.
+Your identification has been saved in /data/data/com.termux/files/home/.ssh/id_rsa
+Your public key has been saved in /data/data/com.termux/files/home/.ssh/id_rsa.pub
+The key fingerprint is:
+SHA256:GupuOEN65Z+IO6o0QrSS/FpCVoK86lQ7F0o0ncRwokY u0_a344@localhost
+The key's randomart image is:
++---[RSA 4096]----+
+| E ooo           |
+|+ . =..          |
+|.* + o           |
+|+.* .            |
+|oB o .. S        |
+|* = +..o         |
+|oB X...          |
+|* @o=. .         |
+|+=oB+.o          |
++----[SHA256]-----+
+ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAACAQDRzgY/JmTBAicyy5uAvm3U4p3a2OYYMNVpOwMIgMYmwLj6UZu4rMUcGPRxFZ/SbSChjoV5TjGay8WiCgKLpYeMDmOK78NQ5TsZgB6gQ6xF23IAraAUu7t6siW0pteDweeAlB0HqDIp/oOlOqNjm0hGB+Mv3HdRJFaPQkdZvdyyLrpqeQFjFhd6Neb8Lu89RizCvR2iSV1vghcTCwLW56Xmo9nPyzIG5K1uJP+PzMob3JKPJ8oDHpL+hyvIMlhTDt5Ysw82zQxWf+SXEQgT0sYnxtOUqmfOWRazXmSgRgXIHyrKgDiuWC+tiaKVL9gnjtMsFY9XnA597HJ1Oyuc6CqVpwZcvnjrO7eK6ioawLOYTbwZHoDoHZoBlVtoyLCef0Zm9iBlrC81457xErKkQyZqwURGvE9X6UOBYs4LrzFVxtVYpkVVMHULKfW2/0Gaq6irtNH3a7BECZN3O+2qUvLO0Gs0MH/mf/TJM6v8WO11IttvLIHSX7mvnX82TpRMj5sbKZa3Camev2vdHkDEVZyeJC3hfFjYQkIV+Ij9aVXpNWpEVhAf+af21OlIsrpuXmCtfyBf2YFHujAxh/IDaMKlD0Fnb4nf8uxdYjTK3C1l5zzI6R+MHp4QlRcqPO1Zu0H7+RJ5m5NqukkA7odKo1eEIg/AQUrGoRcF4LZ70pLt3w== u0_a344@localhost
+[STARCORE] Found 4 candidate directories
+[STARCORE] Templates prepared
+[STARCORE] GitHub sync results saved to /data/data/com.termux/files/home/Starcore/github_sync.json
+[STARCORE] Starting rsync to PC: user@pc-host:/cesta/k/mirror
+[CMD] ssh -o BatchMode=yes -o ConnectTimeout=5 user@pc-host echo connected
+[ERR] ssh: Could not resolve hostname pc-host: No address associated with hostname
+[STARCORE] Running: rsync -avz --delete --exclude '.git' "/data/data/com.termux/files/home/Starcore/" "user@pc-host:/cesta/k/mirror/"
+ssh: Could not resolve hostname pc-host: No address associated with hostname
+rsync: connection unexpectedly closed (0 bytes received so far) [sender]
+rsync error: unexplained error (code 255) at io.c(285) [sender=3.5.0]

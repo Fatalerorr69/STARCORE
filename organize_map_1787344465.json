@@ -1,0 +1,12 @@
+[
+  {
+    "from": "/data/data/com.termux/files/home/Starcore/.github/workflows/codeql-analysis.yml",
+    "to": "/data/data/com.termux/files/home/Starcore/.github/workflows/config/codeql-analysis.yml",
+    "project": ".github"
+  },
+  {
+    "from": "/data/data/com.termux/files/home/Starcore/.github/workflows/test-matrix.yml",
+    "to": "/data/data/com.termux/files/home/Starcore/.github/workflows/config/test-matrix.yml",
+    "project": ".github"
+  }
+]

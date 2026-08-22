@@ -1,0 +1,202 @@
+# Starcore Orchestrator v7 (plná verze) - cross-platform
+# Spusť: python3 starcore_orchestrator_v7.py --root /cesta --mode ALL
+import argparse, os, json, subprocess, sys, time
+from datetime import datetime
+
+def ts(): return datetime.now().strftime("%H:%M:%S")
+def write(msg, level="INFO"): print(f"[{ts()}] {level} {msg}", flush=True)
+
+def run_cmd(cmd, cwd=None, capture=False):
+    try:
+        if capture:
+            out = subprocess.check_output(cmd, shell=True, cwd=cwd, stderr=subprocess.STDOUT, text=True)
+            return out
+        else:
+            subprocess.check_call(cmd, shell=True, cwd=cwd)
+            return None
+    except subprocess.CalledProcessError as e:
+        if capture:
+            return e.output
+        write(f"Command failed: {cmd} -> {e}", "ERROR")
+        return None
+
+def index_projects(root):
+    write("Indexuji projekty...")
+    index=[]
+    for name in sorted(os.listdir(root)):
+        p=os.path.join(root,name)
+        if not os.path.isdir(p): continue
+        if name.lower() in ("modules","backups","telemetry"): continue
+        total=0; files=[]
+        for dp,_,fn in os.walk(p):
+            for f in fn:
+                fp=os.path.join(dp,f)
+                try: size=os.path.getsize(fp)
+                except: size=0
+                files.append(fp); total+=size
+        ext_counts={}
+        for fp in files:
+            e=os.path.splitext(fp)[1].lower() or "<none>"
+            ext_counts[e]=ext_counts.get(e,0)+1
+        top=sorted(ext_counts.items(), key=lambda x:-x[1])[:6]
+        index.append({"name":name,"path":p,"file_count":len(files),"total_bytes":total,"top_extensions":top})
+    out=os.path.join(root,"project_index.json")
+    with open(out,"w",encoding="utf-8") as f: json.dump(index,f,indent=2)
+    write(f"Index uložen: {out}")
+    return out
+
+def organize(root, dry=True):
+    write(f"Navrhuji organizaci (dry-run={dry})...")
+    rules = {".md":"docs",".ps1":"scripts",".py":"src",".js":"src",".json":"config",".yml":"config",".yaml":"config"}
+    actions=[]
+    for name in sorted(os.listdir(root)):
+        p=os.path.join(root,name)
+        if not os.path.isdir(p): continue
+        for dp,_,fn in os.walk(p):
+            for f in fn:
+                fp=os.path.join(dp,f)
+                ext=os.path.splitext(f)[1].lower()
+                if ext in rules:
+                    target_dir=os.path.join(os.path.dirname(fp), rules[ext])
+                    target_path=os.path.join(target_dir, f)
+                    actions.append({"from":fp,"to":target_path})
+    mapfile=os.path.join(root, f"organize_map_{int(time.time())}.json")
+    with open(mapfile,"w",encoding="utf-8") as f: json.dump(actions,f,indent=2)
+    write(f"Organize map: {mapfile} actions:{len(actions)}")
+    if not dry:
+        for a in actions:
+            os.makedirs(os.path.dirname(a["to"]), exist_ok=True)
+            try: os.replace(a["from"], a["to"])
+            except Exception as e: write(f"Move failed: {a['from']} -> {a['to']} : {e}", "ERROR")
+    return mapfile
+
+def run_tests(root):
+    write("Spouštím testy napříč projekty...")
+    results=[]
+    from shutil import which
+    for name in sorted(os.listdir(root)):
+        p=os.path.join(root,name)
+        if not os.path.isdir(p): continue
+        res={"project":name,"path":p,"status":"skipped","output":None}
+        if os.path.exists(os.path.join(p,"package.json")) and which("npm"):
+            out=run_cmd(f"npm --prefix \"{p}\" test", capture=True)
+            res["output"]=out; res["status"]="ok" if out is not None else "error"
+        elif (os.path.exists(os.path.join(p,"requirements.txt")) or os.path.exists(os.path.join(p,"pyproject.toml"))) and which("pytest"):
+            out=run_cmd("pytest -q --maxfail=1", cwd=p, capture=True)
+            res["output"]=out; res["status"]="ok" if out is not None else "error"
+        elif os.path.exists(os.path.join(p,"go.mod")) and which("go"):
+            out=run_cmd("go test ./...", cwd=p, capture=True)
+            res["output"]=out; res["status"]="ok" if out is not None else "error"
+        else:
+            res["output"]="No recognized test runner"
+        results.append(res)
+    out=os.path.join(root,"test_results.json")
+    with open(out,"w",encoding="utf-8") as f: json.dump(results,f,indent=2)
+    write(f"Test results saved: {out}")
+    return out
+
+def static_analysis(root):
+    write("Spouštím statickou analýzu (pokud dostupné)...")
+    reports=[]
+    from shutil import which
+    for name in sorted(os.listdir(root)):
+        p=os.path.join(root,name)
+        if not os.path.isdir(p): continue
+        rep={"project":name,"linters":[]}
+        if os.path.exists(os.path.join(p,"package.json")) and which("eslint"):
+            out=run_cmd(f"eslint \"{p}\" -f json", capture=True)
+            rep["linters"].append({"tool":"eslint","result":out})
+        if (os.path.exists(os.path.join(p,"requirements.txt")) or os.path.exists(os.path.join(p,"pyproject.toml"))) and which("flake8"):
+            out=run_cmd("flake8 .", cwd=p, capture=True)
+            rep["linters"].append({"tool":"flake8","result":out})
+        reports.append(rep)
+    out=os.path.join(root,"static_analysis.json")
+    with open(out,"w",encoding="utf-8") as f: json.dump(reports,f,indent=2)
+    write(f"Static analysis saved: {out}")
+    return out
+
+def vuln_scan(root):
+    write("Spouštím vulnerability scan (pokud dostupné)...")
+    reports=[]
+    from shutil import which
+    for name in sorted(os.listdir(root)):
+        p=os.path.join(root,name)
+        if not os.path.isdir(p): continue
+        rep={"project":name,"scans":[]}
+        if os.path.exists(os.path.join(p,"package.json")) and which("npm"):
+            out=run_cmd(f"npm --prefix \"{p}\" audit --json", capture=True)
+            rep["scans"].append({"tool":"npm audit","result":out})
+        if os.path.exists(os.path.join(p,"requirements.txt")) and which("pip-audit"):
+            out=run_cmd("pip-audit --format json", cwd=p, capture=True)
+            rep["scans"].append({"tool":"pip-audit","result":out})
+        reports.append(rep)
+    out=os.path.join(root,"vuln_scan.json")
+    with open(out,"w",encoding="utf-8") as f: json.dump(reports,f,indent=2)
+    write(f"Vuln scan saved: {out}")
+    return out
+
+def ai_analysis(root):
+    write("Spouštím AI analýzu (stub) - nastav env AI_API_KEY pro reálné volání")
+    summary=[]
+    for name in sorted(os.listdir(root)):
+        p=os.path.join(root,name)
+        if not os.path.isdir(p): continue
+        todo=0; large=[]
+        for dp,_,fn in os.walk(p):
+            for f in fn:
+                fp=os.path.join(dp,f)
+                try:
+                    if os.path.getsize(fp)>10*1024*1024: large.append(fp)
+                    with open(fp,"r",errors="ignore") as fh:
+                        txt=fh.read()
+                        todo+=txt.lower().count("todo")
+                except: pass
+        summary.append({"project":name,"todo_count":todo,"large_files":large})
+    out=os.path.join(root,"ai_analysis.json")
+    with open(out,"w",encoding="utf-8") as f: json.dump(summary,f,indent=2)
+    write(f"AI analysis saved: {out}")
+    return out
+
+def github_sync(root):
+    write("Spouštím GitHub orchestrace (stub) - vyžaduje gh CLI a autentizaci")
+    out=os.path.join(root,"github_sync.json")
+    with open(out,"w",encoding="utf-8") as f: json.dump({"status":"stub","time":ts()},f)
+    write(f"GitHub sync stub saved: {out}")
+    return out
+
+def generate_dashboard(root):
+    write("Generuji dashboard (HTML)...")
+    idx_file=os.path.join(root,"project_index.json")
+    try:
+        with open(idx_file,"r",encoding="utf-8") as f: projects=json.load(f)
+    except:
+        projects=[]
+    rows=""
+    for p in projects:
+        top = ", ".join([f"{e}:{c}" for e,c in p.get("top_extensions",[])])
+        rows+=f"<tr><td>{p.get('name')}</td><td>{p.get('file_count')}</td><td>{round(p.get('total_bytes',0)/1024/1024,2)} MB</td><td>{top}</td></tr>"
+    html=f\"\"\"<!doctype html><html><head><meta charset='utf-8'><title>Starcore Infopanel</title></head><body><h1>Starcore Infopanel</h1><table border=1><tr><th>Name</th><th>Files</th><th>Size</th><th>Top Ext</th></tr>{rows}</table></body></html>\"\"\"
+    out=os.path.join(root,"starcore_infopanel.html")
+    with open(out,"w",encoding="utf-8") as f: f.write(html)
+    write(f"Dashboard saved: {out}")
+    return out
+
+def main():
+    parser=argparse.ArgumentParser()
+    parser.add_argument("--root", default=os.getcwd())
+    parser.add_argument("--mode", default="ALL")
+    args=parser.parse_args()
+    root=args.root
+    mode=args.mode.upper()
+    if mode in ("INDEX","ALL"): index_projects(root)
+    if mode in ("ORGANIZE","ALL"): organize(root, dry=True)
+    if mode in ("TEST","ALL"): run_tests(root)
+    if mode in ("STATIC","ALL"): static_analysis(root)
+    if mode in ("VULN","ALL"): vuln_scan(root)
+    if mode in ("AI","ALL"): ai_analysis(root)
+    if mode in ("GH","ALL"): github_sync(root)
+    if mode in ("DASH","ALL"): generate_dashboard(root)
+    write("Orchestrator v7 finished", "OK")
+
+if __name__=="__main__":
+    main()

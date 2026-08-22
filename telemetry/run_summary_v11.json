@@ -1,0 +1,10 @@
+{
+  "root": "/data/data/com.termux/files/home/Starcore",
+  "owner": "Fatalerorr69",
+  "mode": "FULL_SYNC_AI",
+  "start": "2026-08-21 23:58:08",
+  "github_sync": "/data/data/com.termux/files/home/Starcore/github_sync.json",
+  "pc_sync": "ssh: Could not resolve hostname pc-host: No address associated with hostname\nrsync: connection unexpectedly closed (0 bytes received so far) [sender]\nrsync error: unexplained error (code 255) at io.c(285) [sender=3.5.0]\n",
+  "ai": "/data/data/com.termux/files/home/Starcore/ai_analysis.json",
+  "end": "2026-08-21 23:58:08"
+}
