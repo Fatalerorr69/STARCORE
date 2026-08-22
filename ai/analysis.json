@@ -168,5 +168,10 @@
     "lines": 18,
     "size_bytes": 378,
     "preview": "#!/data/data/com.termux/files/usr/bin/bash\n\necho \"=== STARCORE ORCHESTRATOR ===\"\n\ncd ~/Starcore\n\necho \"[1] Pulling latest changes...\"\ngit pull\n\necho \"[2] Running AI analysis...\"\npython ai/orchestrator.py\n\necho \"[3] Committing results...\"\ngit add ai/analysis.json\ngit commit -m \"AI analysis update\" ||"
+  },
+  "/data/data/com.termux/files/home/Starcore/diag/deep_diag.sh": {
+    "lines": 104,
+    "size_bytes": 2751,
+    "preview": "#!/data/data/com.termux/files/usr/bin/bash\n\nLOG=~/Starcore/diag/deep_diag_$(date +%Y%m%d_%H%M%S).log\n\nexec > >(tee \"$LOG\") 2>&1\n\necho \"=== DEEP SYSTEM & TERMUX DIAG ===\"\n\necho\necho \"=== [A] ANDROID / OS STATE ===\"\necho \"[A1] Build / fingerprint:\"\ngetprop ro.build.display.id\ngetprop ro.build.fingerpr"
   }
 }
