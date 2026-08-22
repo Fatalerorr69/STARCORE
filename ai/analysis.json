@@ -1,0 +1,87 @@
+{
+  "/data/data/com.termux/files/home/Starcore/starcore_orchestrator_v7.py": {
+    "lines": 350,
+    "size_bytes": 15103,
+    "preview": "#!/usr/bin/env python3\n\"\"\"\nStarcore Orchestrator v7 - full\nFeatures:\n - modes: INDEX, ORGANIZE, TEST, STATIC, VULN, AI, GH, CI, DASH, ALL\n - parallel execution with ThreadPoolExecutor / ProcessPoolExecutor\n - throttling (--throttle)\n - --apply to actually move files (organize)\n - backups before appl"
+  },
+  "/data/data/com.termux/files/home/Starcore/starcore_infopanel.py": {
+    "lines": 14,
+    "size_bytes": 931,
+    "preview": "#!/usr/bin/env python3\nimport os,json,html,sys,datetime\nROOT=sys.argv[1] if len(sys.argv)>1 else os.getcwd()\nidx=os.path.join(ROOT,\"project_index.json\")\nprojects=[]\nif os.path.exists(idx):\n  projects=json.load(open(idx,\"r\",encoding=\"utf-8\"))\nrows=\"\"\nfor p in projects:\n  top = \", \".join([f\"{e}:{c}\" f"
+  },
+  "/data/data/com.termux/files/home/Starcore/starcore_github_ai.py": {
+    "lines": 9,
+    "size_bytes": 338,
+    "preview": "#!/usr/bin/env python3\nimport os,sys,subprocess\nROOT=sys.argv[1] if len(sys.argv)>1 else os.getcwd()\nprint(\"GitHub AI orchestrator stub - requires gh CLI and AI key\")\ntry:\n  out=subprocess.check_output([\"gh\",\"repo\",\"list\"], cwd=ROOT, text=True)\n  print(out)\nexcept Exception as e:\n  print(\"gh CLI not"
+  },
+  "/data/data/com.termux/files/home/Starcore/run_starcore_all.sh": {
+    "lines": 3,
+    "size_bytes": 114,
+    "preview": "#!/usr/bin/env bash\nROOT=$(cat \"$HOME/.starcore_target_path\")\npython3 \"$ROOT/starcore_orchestrator_v8.py\" \"$ROOT\"\n"
+  },
+  "/data/data/com.termux/files/home/Starcore/starcore_ci_generator.py": {
+    "lines": 0,
+    "size_bytes": 0,
+    "preview": ""
+  },
+  "/data/data/com.termux/files/home/Starcore/starcore_autoinstaller_v8.sh": {
+    "lines": 251,
+    "size_bytes": 7123,
+    "preview": "#!/usr/bin/env bash\nset -euo pipefail\n\necho \"=== STARCORE AUTO-INSTALLER v8 ===\"\nsleep 1\n\n############################################\n# 1) DETEKCE \u00daLO\u017dI\u0160T\u011a\n############################################\n\ncandidates=()\ncandidates+=(\"$HOME/Starcore\")\n[ -d \"/sdcard\" ] && candidates+=(\"/sdcard/Starcore\")"
+  },
+  "/data/data/com.termux/files/home/Starcore/starcore_orchestrator_v8.py": {
+    "lines": 169,
+    "size_bytes": 5212,
+    "preview": "#!/usr/bin/env python3\nimport os, json, subprocess, sys, time, shutil\nfrom datetime import datetime\n\ndef ts(): return datetime.now().strftime(\"%Y-%m-%d %H:%M:%S\")\ndef log(msg): print(f\"[{ts()}] {msg}\", flush=True)\n\ndef run(cmd, cwd=None):\n    try:\n        return subprocess.check_output(cmd, shell=Tr"
+  },
+  "/data/data/com.termux/files/home/Starcore/github_repos.txt": {
+    "lines": 1,
+    "size_bytes": 96,
+    "preview": "fatalerorr69-creator/rpi5-nymea\tpokus o vytvoreni repo pro projekt\tprivate\t2025-09-12T16:20:37Z\n"
+  },
+  "/data/data/com.termux/files/home/Starcore/starcore_autoinstaller_v9.sh": {
+    "lines": 262,
+    "size_bytes": 8319,
+    "preview": "#!/usr/bin/env bash\nset -euo pipefail\n\necho \"=== STARCORE AUTO-INSTALLER v9 ===\"\n\n# 1) DETEKCE C\u00cdLOV\u00c9 CESTY\ncandidates=()\ncandidates+=(\"$HOME/Starcore\")\n[ -d \"/sdcard\" ] && candidates+=(\"/sdcard/Starcore\")\nfor d in /storage/*; do\n  [ -d \"$d\" ] && candidates+=(\"$d/Starcore\")\ndone\n\nunique=()\nfor p in "
+  },
+  "/data/data/com.termux/files/home/Starcore/starcore_orchestrator_v9.py": {
+    "lines": 200,
+    "size_bytes": 6902,
+    "preview": "#!/usr/bin/env python3\nimport os, json, subprocess, sys, time, shutil\nfrom datetime import datetime\n\ndef ts(): return datetime.now().strftime(\"%Y-%m-%d %H:%M:%S\")\ndef log(msg, level=\"INFO\"): print(f\"[{ts()}] {level} {msg}\", flush=True)\n\ndef run(cmd, cwd=None):\n    try:\n        return subprocess.chec"
+  },
+  "/data/data/com.termux/files/home/Starcore/run_starcore_v9.sh": {
+    "lines": 3,
+    "size_bytes": 114,
+    "preview": "#!/usr/bin/env bash\nROOT=$(cat \"$HOME/.starcore_target_path\")\npython3 \"$ROOT/starcore_orchestrator_v9.py\" \"$ROOT\"\n"
+  },
+  "/data/data/com.termux/files/home/Starcore/starcore_orchestrator_v10.py": {
+    "lines": 188,
+    "size_bytes": 7976,
+    "preview": "#!/usr/bin/env python3\nimport os, json, subprocess, sys, shutil, time\nfrom datetime import datetime\n\ndef ts(): return datetime.now().strftime(\"%Y-%m-%d %H:%M:%S\")\ndef log(msg, level=\"INFO\"): print(f\"[{ts()}] {level} {msg}\", flush=True)\ndef run(cmd, cwd=None, capture=False):\n    try:\n        if captu"
+  },
+  "/data/data/com.termux/files/home/Starcore/run_starcore_v10.sh": {
+    "lines": 4,
+    "size_bytes": 195,
+    "preview": "#!/usr/bin/env bash\nROOT=$(cat \"$HOME/.starcore_target_path\")\n# optionally set STARCORE_GH_OWNER and STARCORE_PC_SYNC env vars before running\npython3 \"$ROOT/starcore_orchestrator_v10.py\" \"$ROOT\"\n"
+  },
+  "/data/data/com.termux/files/home/Starcore/starcore_orchestrator_v11.py": {
+    "lines": 123,
+    "size_bytes": 4044,
+    "preview": "#!/usr/bin/env python3\nimport os, json, subprocess, sys, shutil, time\nfrom datetime import datetime\n\ndef ts(): return datetime.now().strftime(\"%Y-%m-%d %H:%M:%S\")\ndef log(msg): print(f\"[{ts()}] {msg}\", flush=True)\n\ndef run(cmd, cwd=None):\n    try:\n        return subprocess.check_output(cmd, shell=Tr"
+  },
+  "/data/data/com.termux/files/home/Starcore/modules/pr_generator.sh": {
+    "lines": 15,
+    "size_bytes": 603,
+    "preview": "#!/usr/bin/env bash\nset -euo pipefail\nROOT=$(cd \"$(dirname \"$0\")/..\" && pwd)\nfor d in \"$ROOT\"/*; do\n  [ -d \"$d\" ] || continue\n  name=$(basename \"$d\")\n  case \"$name\" in modules|backups|telemetry|.github) continue ;; esac\n  git -C \"$d\" checkout -b starcore/auto-fixes || true\n  # example fix: ensure RE"
+  },
+  "/data/data/com.termux/files/home/Starcore/ai/orchestrator.py": {
+    "lines": 25,
+    "size_bytes": 885,
+    "preview": "import os, json\n\ndef analyze_project(path):\n    report = {}\n    for root, dirs, files in os.walk(path):\n        for f in files:\n            if f.endswith((\".py\",\".ps1\",\".sh\",\".md\",\".txt\")):\n                full = os.path.join(root,f)\n                try:\n                    with open(full,\"r\",errors"
+  },
+  "/data/data/com.termux/files/home/Starcore/orchestrator/run.sh": {
+    "lines": 18,
+    "size_bytes": 378,
+    "preview": "#!/data/data/com.termux/files/usr/bin/bash\n\necho \"=== STARCORE ORCHESTRATOR ===\"\n\ncd ~/Starcore\n\necho \"[1] Pulling latest changes...\"\ngit pull\n\necho \"[2] Running AI analysis...\"\npython ai/orchestrator.py\n\necho \"[3] Committing results...\"\ngit add ai/analysis.json\ngit commit -m \"AI analysis update\" ||"
+  }
+}
